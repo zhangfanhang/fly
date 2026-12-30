@@ -13,3 +13,4 @@
 ## 使用
 
 在 Clash Mi 中把 `Clash_mi.js` 作为覆写脚本导入订阅即可。
+- **Cloudflare 验证组**：`*.cloudflare.com`（含 `challenges.cloudflare.com`）走独立「Cloudflare验证」组，默认跟随一键代理、可手动选地区；不单独添加具体站点域名。DNS 走境外解析。

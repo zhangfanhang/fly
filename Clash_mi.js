@@ -9,6 +9,8 @@ function main(config) {
   //    (原版会被 geosite:cn / geoip:cn 命中走国内直连)
   // 2. PikPak 域名 DNS 走境外 DoH，避免国内 DNS 解析到国内节点
   // 3. PikPak 域名后缀全覆盖 (含 .net/.io/.me 等)
+  // 4. *.cloudflare.com 走独立「Cloudflare验证」组 (默认跟随一键代理,
+  //    可手动选地区; 不单独添加 xiongmaoso 等站点域名)
   //
   // Architecture:
   //
@@ -136,6 +138,14 @@ function main(config) {
 
     "nameserver-policy": {
 
+      "+.cloudflare.com": [
+
+        "https://cloudflare-dns.com/dns-query",
+
+        "https://dns.google/dns-query"
+
+      ],
+
       "+.mypikpak.com": [
 
         "https://cloudflare-dns.com/dns-query",
@@ -219,6 +229,8 @@ function main(config) {
         "+.chatgpt.com",
         "+.anthropic.com",
         "+.claude.ai",
+
+        "+.cloudflare.com",
 
         "+.mypikpak.com",
 
@@ -497,6 +509,8 @@ function main(config) {
     "Microsoft": true,
 
     "PikPak": true,
+
+    "Cloudflare验证": true,
 
     "香港": true,
 
@@ -1685,6 +1699,26 @@ function main(config) {
   }
 
 
+  // Cloudflare 验证组: 默认跟随一键代理 (与站点同出口, 验证不易卡),
+  // 也可手动选地区。*.cloudflare.com 含 challenges.cloudflare.com。
+  function createCloudflareGroup() {
+
+    return {
+
+      "name": "Cloudflare验证",
+
+      "type": "select",
+
+      "proxies": ["一键代理"].concat(availableRegions).concat([
+
+        "国内直连"
+
+      ])
+
+    };
+
+  }
+
   var businessGroups = [
 
     createBusinessGroup("AI"),
@@ -1709,7 +1743,9 @@ function main(config) {
 
     createBusinessGroup("Microsoft"),
 
-    createBusinessGroup("PikPak")
+    createBusinessGroup("PikPak"),
+
+    createCloudflareGroup()
 
   ];
 
@@ -1962,6 +1998,16 @@ function main(config) {
 
 
     // --------------------------------------------------------------
+    // Cloudflare 验证
+    //
+    // *.cloudflare.com (含 challenges.cloudflare.com) 走验证组,
+    // 不单独添加具体站点域名。
+    // --------------------------------------------------------------
+
+    "DOMAIN-SUFFIX,cloudflare.com,Cloudflare验证",
+
+
+    // --------------------------------------------------------------
     // PikPak
     //
     // MUST be before GEOSITE,cn / GEOIP,cn:
@@ -1982,6 +2028,13 @@ function main(config) {
     "DOMAIN-SUFFIX,pikpakdrive.com,PikPak",
 
     "DOMAIN-SUFFIX,pickpackapp.com,PikPak",
+
+
+    // --------------------------------------------------------------
+    // dongpian.ai 国内直连 (2026-12-30 帆哥要求)
+    // --------------------------------------------------------------
+
+    "DOMAIN-SUFFIX,dongpian.ai,国内直连",
 
 
     // --------------------------------------------------------------
