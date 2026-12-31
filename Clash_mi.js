@@ -1,7 +1,7 @@
 function main(config) {
 
   // ================================================================
-  // Clash Mi / Mihomo Perfect-Rules v1.7 (fly 优化版 2026-12-29)
+  // Clash Mi / Mihomo Perfect-Rules v1.7 (fly 优化版 + 提速优化 2027-01-01，未 push 先验证)
   //
   // 基于 n0de-sudo/Perfect-Rules Clash_mi.js，优化点:
   // 1. PikPak 新增独立策略组 (与其他服务组一样可手动选地区, 选美国即可),
@@ -54,13 +54,23 @@ function main(config) {
 
   config["allow-lan"] = false;
 
-  config["find-process-mode"] = "always";
+  config["find-process-mode"] = "strict"; // 无 PROCESS 规则零开销
 
   config["keep-alive-interval"] = 30;
 
-  config["keep-alive-idle"] = 30;
+  config["keep-alive-idle"] = 600;
 
   config["disable-keep-alive"] = false;
+  config["geodata-mode"] = true;
+  config["geodata-loader"] = "standard";
+  config["geosite-matcher"] = "mph";
+  config["geo-auto-update"] = true;
+  config["geo-update-interval"] = 168;
+  config["geox-url"] = {
+    "geoip": "https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/geoip.dat",
+    "geosite": "https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/geosite.dat",
+    "mmdb": "https://cdn.jsdelivr.net/gh/Loyalsoldier/geoip@release/Country.mmdb"
+  };
 
 
   // ================================================================
@@ -84,7 +94,7 @@ function main(config) {
 
     "enable": true,
 
-    "listen": "0.0.0.0:53",
+    "listen": "127.0.0.1:1053",
 
     "prefer-h3": false,
 
@@ -92,7 +102,7 @@ function main(config) {
 
     "enhanced-mode": "fake-ip",
 
-    "fake-ip-range": "172.19.0.1/16",
+    "fake-ip-range": "198.18.0.1/16", // 原与 TUN 172.19.0.1/30 重叠
 
     "fake-ip-filter": [
 
@@ -131,8 +141,8 @@ function main(config) {
 
     "nameserver": [
 
-      "https://dns.alidns.com/dns-query",
-      "https://doh.pub/dns-query"
+      "https://223.5.5.5/dns-query",
+      "https://1.12.12.12/dns-query"
 
     ],
 
@@ -140,46 +150,46 @@ function main(config) {
 
       "+.cloudflare.com": [
 
-        "https://cloudflare-dns.com/dns-query",
+        "https://1.1.1.1/dns-query",
 
-        "https://dns.google/dns-query"
+        "https://8.8.8.8/dns-query"
 
       ],
 
       "+.mypikpak.com": [
 
-        "https://cloudflare-dns.com/dns-query",
+        "https://1.1.1.1/dns-query",
 
-        "https://dns.google/dns-query"
+        "https://8.8.8.8/dns-query"
 
       ],
 
       "+.pikpak.com": [
 
-        "https://cloudflare-dns.com/dns-query",
+        "https://1.1.1.1/dns-query",
 
-        "https://dns.google/dns-query"
+        "https://8.8.8.8/dns-query"
 
       ],
 
       "geosite:cn": [
 
-        "https://dns.alidns.com/dns-query",
-        "https://doh.pub/dns-query"
+        "https://223.5.5.5/dns-query",
+        "https://1.12.12.12/dns-query"
 
       ],
 
       "geosite:private": [
 
-        "https://dns.alidns.com/dns-query",
-        "https://doh.pub/dns-query"
+        "https://223.5.5.5/dns-query",
+        "https://1.12.12.12/dns-query"
 
       ],
 
-      "geolocation-!cn": [
+      "geosite:geolocation-!cn": [
 
-        "https://cloudflare-dns.com/dns-query",
-        "https://dns.google/dns-query"
+        "https://1.1.1.1/dns-query",
+        "https://8.8.8.8/dns-query"
 
       ]
 
@@ -187,58 +197,18 @@ function main(config) {
 
     "proxy-server-nameserver": [
 
-      "https://dns.alidns.com/dns-query",
-      "https://doh.pub/dns-query"
+      "https://223.5.5.5/dns-query",
+      "https://1.12.12.12/dns-query"
 
     ],
 
     "direct-nameserver": [
 
-      "https://dns.alidns.com/dns-query",
-      "https://doh.pub/dns-query"
+      "https://223.5.5.5/dns-query",
+      "https://1.12.12.12/dns-query"
 
-    ],
-
-    "fallback": [
-
-      "https://cloudflare-dns.com/dns-query",
-      "https://dns.google/dns-query"
-
-    ],
-
-    "fallback-filter": {
-
-      "geoip": true,
-
-      "geoip-code": "CN",
-
-      "geosite": [
-
-        "gfw"
-
-      ],
-
-      "domain": [
-
-        "+.google.com",
-        "+.googleapis.com",
-        "+.googlevideo.com",
-        "+.youtube.com",
-        "+.github.com",
-        "+.openai.com",
-        "+.chatgpt.com",
-        "+.anthropic.com",
-        "+.claude.ai",
-
-        "+.cloudflare.com",
-
-        "+.mypikpak.com",
-
-        "+.pikpak.com"
-
-      ]
-
-    }
+    ]
+    // fallback 已删：并发等国内外 DNS，policy 已分流
 
   };
 
@@ -253,7 +223,7 @@ function main(config) {
 
     "device": "Clash Mi",
 
-    "stack": "gvisor",
+    "stack": "mixed", // iOS 忽略，Windows 更快
 
     "dns-hijack": [
 
@@ -263,11 +233,11 @@ function main(config) {
 
     "auto-route": true,
 
-    "auto-detect-interface": false,
+    "auto-detect-interface": true,
 
     "strict-route": true,
 
-    "mtu": 1280,
+    "mtu": 1500, // Windows 可试 9000，异常回退 1400
 
     "inet4-address": [
 
@@ -984,13 +954,13 @@ function main(config) {
 
 
     group.url =
-      "https://www.gstatic.com/generate_204";
+      "http://www.gstatic.com/generate_204";
 
 
     group.interval = 300;
 
 
-    group.timeout = 5000;
+    group.timeout = 3000;
 
 
     group.tolerance = 50;
@@ -1557,11 +1527,11 @@ function main(config) {
       "proxies": nodes,
 
       "url":
-        "https://www.gstatic.com/generate_204",
+        "http://www.gstatic.com/generate_204",
 
       "interval": 300,
 
-      "timeout": 5000,
+      "timeout": 3000,
 
       "tolerance": 50,
 
@@ -1667,6 +1637,8 @@ function main(config) {
 
   function createBusinessGroup(name) {
 
+    var regions = availableRegions.slice();
+
     var group = {
 
       "name": name,
@@ -1674,7 +1646,7 @@ function main(config) {
       "type": "select",
 
       "proxies":
-        availableRegions.concat([
+        regions.concat([
 
           "国内直连"
 
